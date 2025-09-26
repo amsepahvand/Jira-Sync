@@ -1,0 +1,124 @@
+{% extends "admin/change_list.html" %}
+{% load static %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+.countdown-timer {
+    font-weight: bold;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 12px;
+}
+.countdown-active { background: #28a745; color: white; }
+.countdown-warning { background: #ffc107; color: black; }
+.countdown-overdue { background: #dc3545; color: white; }
+.countdown-disabled { background: #6c757d; color: white; }
+
+.schedule-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.celery-status {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 5px;
+    padding: 10px;
+    margin: 10px 0;
+}
+
+.celery-running { border-color: #28a745; background: #d4edda; }
+.celery-stopped { border-color: #dc3545; background: #f8d7da; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Celery Status Banner -->
+<div id="celery-status" class="celery-status celery-stopped">
+    <h4>🔄 Celery Status</h4>
+    <p id="celery-message">❌ Celery worker/beat not running - schedules won't execute automatically</p>
+    <p><strong>To start:</strong> <code>./start_celery.sh</code> or manually start worker and beat</p>
+</div>
+
+{{ block.super }}
+
+<script>
+// Real-time countdown timer for sync schedules
+function updateCountdowns() {
+    const now = new Date();
+    
+    // Update all countdown timers
+    document.querySelectorAll('[data-next-run]').forEach(function(element) {
+        const nextRunTime = new Date(element.dataset.nextRun);
+        const isEnabled = element.dataset.enabled === 'true';
+        
+        if (!isEnabled) {
+            element.innerHTML = '<span class="countdown-timer countdown-disabled">🔴 Disabled</span>';
+            return;
+        }
+        
+        const diffMs = nextRunTime - now;
+        const diffMinutes = Math.floor(diffMs / 60000);
+        const diffSeconds = Math.floor((diffMs % 60000) / 1000);
+        
+        let html, className;
+        
+        if (diffMs < 0) {
+            // Overdue
+            const overdueMinutes = Math.abs(diffMinutes);
+            html = `⚠️ ${overdueMinutes}m overdue`;
+            className = 'countdown-overdue';
+        } else if (diffMs < 60000) {
+            // Less than 1 minute
+            html = `🟢 ${diffSeconds}s`;
+            className = 'countdown-active';
+        } else if (diffMs < 300000) {
+            // Less than 5 minutes
+            html = `🟡 ${diffMinutes}m ${diffSeconds}s`;
+            className = 'countdown-warning';
+        } else {
+            // More than 5 minutes
+            html = `🟢 ${diffMinutes}m`;
+            className = 'countdown-active';
+        }
+        
+        element.innerHTML = `<span class="countdown-timer ${className}">${html}</span>`;
+    });
+    
+    // Check Celery status (simplified check)
+    checkCeleryStatus();
+}
+
+function checkCeleryStatus() {
+    // Simple check - if any schedule is running on time, Celery might be working
+    const overdueCounts = document.querySelectorAll('.countdown-overdue').length;
+    const totalSchedules = document.querySelectorAll('[data-next-run]').length;
+    
+    const celeryStatus = document.getElementById('celery-status');
+    const celeryMessage = document.getElementById('celery-message');
+    
+    if (overdueCounts === 0 && totalSchedules > 0) {
+        celeryStatus.className = 'celery-status celery-running';
+        celeryMessage.innerHTML = '✅ Schedules appear to be running on time';
+    } else {
+        celeryStatus.className = 'celery-status celery-stopped';
+        celeryMessage.innerHTML = `❌ ${overdueCounts}/${totalSchedules} schedules overdue - Celery may not be running`;
+    }
+}
+
+// Update every second
+setInterval(updateCountdowns, 1000);
+
+// Initial update
+document.addEventListener('DOMContentLoaded', function() {
+    updateCountdowns();
+});
+
+// Auto-refresh page every 5 minutes to get fresh data
+setTimeout(function() {
+    window.location.reload();
+}, 300000);
+</script>
+{% endblock %}

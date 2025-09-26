@@ -1,0 +1,22 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+<!-- Custom Dashboard Link -->
+<div style="background: linear-gradient(135deg, #007cba, #0056b3); color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+    <h2 style="margin: 0 0 10px 0; color: white;">🔄 Jira Sync Service</h2>
+    <p style="margin: 0 0 15px 0; opacity: 0.9;">Monitor and manage your Jira synchronization operations</p>
+    <a href="/api/admin/dashboard/" 
+       style="background: rgba(255,255,255,0.2); color: white; padding: 10px 20px; border-radius: 5px; text-decoration: none; display: inline-block; transition: all 0.2s;">
+        📊 View Sync Dashboard
+    </a>
+</div>
+
+{{ block.super }}
+
+<style>
+.dashboard-link:hover {
+    background: rgba(255,255,255,0.3) !important;
+    transform: translateY(-2px);
+}
+</style>
+{% endblock %}

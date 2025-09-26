@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jira Sync Service</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            color: #333;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+        }
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        .nav-link {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #007cba;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        .nav-link:hover {
+            background: #005a87;
+        }
+        .section {
+            margin: 30px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #f9f9f9;
+        }
+        .section h2 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        .steps {
+            counter-reset: step-counter;
+        }
+        .step {
+            counter-increment: step-counter;
+            margin: 15px 0;
+            padding-left: 30px;
+            position: relative;
+        }
+        .step::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: 0;
+            background: #007cba;
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .code {
+            background: #f4f4f4;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+        }
+        .webhook-info {
+            background: #e8f4fd;
+            border-left: 4px solid #007cba;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔄 Jira Sync Service</h1>
+        <p>Synchronize issues and comments between Jira instances</p>
+    </div>
+
+    <div class="nav-links">
+        <a href="/admin/" class="nav-link">🛠️ Django Admin</a>
+        <a href="/swagger/" class="nav-link">📚 API Documentation</a>
+        <a href="/webhooks/info/" class="nav-link">🔗 Webhook Info</a>
+    </div>
+
+    <div class="section">
+        <h2>📋 Quick Setup Guide</h2>
+        <div class="steps">
+            <div class="step">
+                <strong>Add Jira Instances:</strong> Go to Django Admin → Jira Instances and add your source and destination Jira instances with credentials.
+            </div>
+            <div class="step">
+                <strong>Create Projects:</strong> Add projects for each Jira instance you want to sync.
+            </div>
+            <div class="step">
+                <strong>Set up Project Mappings:</strong> Create mappings between source and destination projects.
+            </div>
+            <div class="step">
+                <strong>Configure Status Mappings:</strong> Map status values between source and destination (e.g., "To Do" → "Open").
+            </div>
+            <div class="step">
+                <strong>Set Sync Schedules:</strong> Configure automatic sync intervals (1-1440 minutes).
+            </div>
+            <div class="step">
+                <strong>Configure Webhooks:</strong> Set up Jira webhooks for real-time issue creation sync.
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>🔗 Webhook Configuration</h2>
+        <div class="webhook-info">
+            <p><strong>Issue Created Webhook:</strong></p>
+            <div class="code">POST {{ request.build_absolute_uri }}/webhooks/jira/issue-created/</div>
+            <p><strong>Comment Created Webhook:</strong></p>
+            <div class="code">POST {{ request.build_absolute_uri }}/webhooks/jira/comment-created/</div>
+        </div>
+        
+        <p><strong>Jira Webhook Events to Configure:</strong></p>
+        <ul>
+            <li><code>jira:issue_created</code> - For new issue synchronization</li>
+            <li><code>comment_created</code> - For comment synchronization</li>
+        </ul>
+        
+        <div class="warning">
+            <strong>Security:</strong> Configure webhook secrets in your Jira Instance settings for secure webhook validation using HMAC-SHA256.
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>🔄 Sync Behavior</h2>
+        <h3>Issue Creation:</h3>
+        <ul>
+            <li>When an issue is created in a source project, it's automatically created in mapped destination projects</li>
+            <li>Destination issue summary: <code>{source_key} {source_summary}</code></li>
+            <li>Destination description includes source description + link to source issue</li>
+        </ul>
+        
+        <h3>Comment Sync:</h3>
+        <ul>
+            <li>Comments are synced bidirectionally with prefix: <code>sync from {ISSUE-KEY}: {comment}</code></li>
+            <li>Automatic deduplication prevents sync loops</li>
+            <li>Comments starting with "sync from" are ignored to prevent loops</li>
+        </ul>
+        
+        <h3>Status Sync:</h3>
+        <ul>
+            <li>Status changes are synced based on configured status mappings</li>
+            <li>Uses Jira transition API to change issue status</li>
+            <li>Bidirectional sync supported</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>⚡ Manual Sync</h2>
+        <p>Trigger immediate synchronization:</p>
+        <ul>
+            <li><strong>Admin Interface:</strong> Use "Trigger manual sync" actions in Project Mappings and Issue Pairs</li>
+            <li><strong>API:</strong> POST to <code>/api/sync/manual/</code> with mapping or issue pair ID</li>
+            <li><strong>Swagger UI:</strong> Use the interactive API documentation to test manual sync</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>📊 Monitoring</h2>
+        <ul>
+            <li><strong>Sync Logs:</strong> View detailed logs of all sync operations in Django Admin</li>
+            <li><strong>API Endpoints:</strong> Check sync status via REST API</li>
+            <li><strong>Celery Tasks:</strong> Monitor background tasks and schedules</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>🛠️ API Examples</h2>
+        <p><strong>Preview Jira Issue:</strong></p>
+        <div class="code">GET /api/jira/preview/?domain=https://company.atlassian.net&issue_key=PROJ-123</div>
+        
+        <p><strong>Manual Sync:</strong></p>
+        <div class="code">POST /api/sync/manual/
+{
+  "sync_type": "mapping",
+  "mapping_id": 1
+}</div>
+        
+        <p><strong>View Mappings:</strong></p>
+        <div class="code">GET /api/mappings/</div>
+    </div>
+
+    <footer style="text-align: center; margin-top: 40px; padding: 20px; color: #666;">
+        <p>Jira Sync Service - Built with Django, Celery, and ❤️</p>
+    </footer>
+</body>
+</html>

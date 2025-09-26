@@ -1,0 +1,298 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block extrahead %}
+{{ block.super }}
+<link rel="stylesheet" type="text/css" href="{% static 'admin/css/custom_admin.css' %}">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+/* Additional enhancements for better readability */
+body {
+    font-size: 14px !important;
+    line-height: 1.6 !important;
+}
+
+/* Improve text contrast */
+.field-box, .form-row p {
+    color: #2c3e50 !important;
+}
+
+/* Better spacing for form labels */
+label {
+    color: #34495e !important;
+    font-weight: 600 !important;
+    margin-bottom: 8px !important;
+    display: block !important;
+}
+
+/* Improve readonly field visibility */
+.readonly {
+    background: #f8f9fa !important;
+    border: 2px solid #e9ecef !important;
+    color: #495057 !important;
+    padding: 12px 15px !important;
+    border-radius: 8px !important;
+}
+
+/* Better checkbox and radio styling */
+input[type="checkbox"], input[type="radio"] {
+    width: 18px !important;
+    height: 18px !important;
+    margin-right: 8px !important;
+    accent-color: #667eea !important;
+}
+
+/* Improve select dropdown styling */
+select {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667eea' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 12px center !important;
+    background-size: 16px !important;
+    padding-right: 40px !important;
+    appearance: none !important;
+}
+
+/* Improve date/time widget styling */
+.datetime input, .date input, .time input {
+    display: inline-block !important;
+    width: auto !important;
+    margin-right: 10px !important;
+}
+
+/* Better file upload styling */
+input[type="file"] {
+    border: 2px dashed #667eea !important;
+    border-radius: 8px !important;
+    padding: 20px !important;
+    background: #f8f9fa !important;
+    width: 100% !important;
+    text-align: center !important;
+    cursor: pointer !important;
+}
+
+input[type="file"]:hover {
+    background: #e9ecef !important;
+    border-color: #764ba2 !important;
+}
+
+/* Improve inline formset styling */
+.inline-group .tabular {
+    border: none !important;
+    border-radius: 10px !important;
+    overflow: hidden !important;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08) !important;
+}
+
+.inline-group .tabular thead th {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: white !important;
+    font-weight: 600 !important;
+    padding: 12px 8px !important;
+    border: none !important;
+}
+
+.inline-group .tabular tbody tr {
+    border-bottom: 1px solid #ecf0f1 !important;
+}
+
+.inline-group .tabular tbody tr:hover {
+    background: #f8f9fa !important;
+}
+
+.inline-group .tabular tbody td {
+    padding: 10px 8px !important;
+    border: none !important;
+    vertical-align: middle !important;
+}
+
+/* Improve admin index styling */
+.app-list {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)) !important;
+    gap: 20px !important;
+}
+
+.app-list .section {
+    background: white !important;
+    border: none !important;
+    border-radius: 15px !important;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08) !important;
+    overflow: hidden !important;
+    transition: all 0.3s ease !important;
+}
+
+.app-list .section:hover {
+    transform: translateY(-5px) !important;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.15) !important;
+}
+
+.app-list .section h2 {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: white !important;
+    padding: 20px !important;
+    margin: 0 !important;
+    font-weight: 600 !important;
+    font-size: 18px !important;
+}
+
+.app-list .section ul {
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.app-list .section li {
+    border-bottom: 1px solid #ecf0f1 !important;
+    list-style: none !important;
+}
+
+.app-list .section li:last-child {
+    border-bottom: none !important;
+}
+
+.app-list .section a {
+    display: block !important;
+    padding: 15px 20px !important;
+    color: #2c3e50 !important;
+    text-decoration: none !important;
+    font-weight: 500 !important;
+    transition: all 0.2s ease !important;
+}
+
+.app-list .section a:hover {
+    background: #f8f9fa !important;
+    color: #667eea !important;
+    padding-left: 25px !important;
+}
+
+/* Improve dashboard widgets */
+.dashboard .module {
+    margin-bottom: 25px !important;
+}
+
+.dashboard .module table {
+    width: 100% !important;
+}
+
+.dashboard .module th {
+    background: #f8f9fa !important;
+    color: #2c3e50 !important;
+    font-weight: 600 !important;
+    padding: 12px 15px !important;
+    border-bottom: 2px solid #e9ecef !important;
+}
+
+.dashboard .module td {
+    padding: 12px 15px !important;
+    border-bottom: 1px solid #ecf0f1 !important;
+}
+
+.dashboard .module tr:hover {
+    background: #f8f9fa !important;
+}
+
+/* Improve change form styling */
+.change-form .form-row {
+    background: white !important;
+    margin-bottom: 1px !important;
+}
+
+.change-form .form-row:last-child {
+    border-radius: 0 0 10px 10px !important;
+}
+
+/* Better mobile responsiveness */
+@media (max-width: 768px) {
+    .app-list {
+        grid-template-columns: 1fr !important;
+        gap: 15px !important;
+    }
+    
+    .form-row {
+        padding: 12px 15px !important;
+    }
+    
+    input[type="text"], input[type="password"], input[type="email"], 
+    input[type="url"], input[type="number"], input[type="tel"], 
+    textarea, select {
+        font-size: 16px !important; /* Prevents zoom on iOS */
+    }
+    
+    .dashboard .module th,
+    .dashboard .module td {
+        padding: 8px 10px !important;
+        font-size: 13px !important;
+    }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    /* Keep light theme for now, but structure is ready for dark mode */
+}
+
+/* Print styles */
+@media print {
+    .breadcrumbs, .paginator, .actions, #changelist-filter {
+        display: none !important;
+    }
+    
+    body {
+        background: white !important;
+        color: black !important;
+    }
+    
+    .module {
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+    }
+}
+
+/* Animation for better UX */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.module, .messagelist li {
+    animation: fadeIn 0.3s ease-out !important;
+}
+
+/* Accessibility improvements */
+.sr-only {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    input[type="text"], input[type="password"], input[type="email"], 
+    input[type="url"], input[type="number"], input[type="tel"], 
+    textarea, select {
+        border-width: 3px !important;
+    }
+    
+    .button, input[type="submit"] {
+        border: 2px solid white !important;
+    }
+}
+</style>
+{% endblock %}
+
+{% block title %}
+{{ title }} | {{ site_title|default:"Jira Sync Admin" }}
+{% endblock %}
+
+{% block branding %}
+<h1 id="site-name">
+    <a href="{% url 'admin:index' %}">
+        🔄 {{ site_header|default:"Jira Sync Administration" }}
+    </a>
+</h1>
+{% endblock %}
